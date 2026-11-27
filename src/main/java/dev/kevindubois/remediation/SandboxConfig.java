@@ -27,5 +27,22 @@ public record SandboxConfig(
         String githubSecretName,
         String githubSecretKey,
         int timeoutSeconds,
-        boolean keepFailedSandboxes) {
+        boolean keepFailedSandboxes,
+        String runtimeClassName) {
+
+    public SandboxConfig(
+            String image,
+            String namespace,
+            String codingAgent,
+            String model,
+            String llmBaseUrl,
+            String llmSecretName,
+            String llmSecretKey,
+            String githubSecretName,
+            String githubSecretKey,
+            int timeoutSeconds,
+            boolean keepFailedSandboxes) {
+        this(image, namespace, codingAgent, model, llmBaseUrl, llmSecretName, llmSecretKey,
+                githubSecretName, githubSecretKey, timeoutSeconds, keepFailedSandboxes, null);
+    }
 }

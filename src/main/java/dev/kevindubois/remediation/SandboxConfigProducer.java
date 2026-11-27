@@ -48,12 +48,16 @@ public class SandboxConfigProducer {
     @ConfigProperty(name = "remediation.sandbox.keep-failed", defaultValue = "false")
     boolean keepFailedSandboxes;
 
+    @ConfigProperty(name = "remediation.sandbox.runtime-class")
+    Optional<String> runtimeClassName;
+
     @Produces
     @Singleton
     SandboxConfig sandboxConfig() {
-        Log.infof("Sandbox config: image=%s, agent=%s, namespace=%s", image, codingAgent, namespace);
+        Log.infof("Sandbox config: image=%s, agent=%s, namespace=%s, runtimeClass=%s",
+                image, codingAgent, namespace, runtimeClassName.orElse("default"));
         return new SandboxConfig(image, namespace, codingAgent, model.orElse(null), llmBaseUrl.orElse(null),
                 llmSecretName, llmSecretKey, githubSecretName, githubSecretKey, timeoutSeconds,
-                keepFailedSandboxes);
+                keepFailedSandboxes, runtimeClassName.orElse(null));
     }
 }

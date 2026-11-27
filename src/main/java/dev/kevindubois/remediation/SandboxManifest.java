@@ -107,7 +107,7 @@ public final class SandboxManifest {
                 .endSeccompProfile()
                 .build();
 
-        return new PodSpecBuilder()
+        var builder = new PodSpecBuilder()
                 .withRestartPolicy("Never")
                 .withAutomountServiceAccountToken(false)
                 .withSecurityContext(podSecurityContext)
@@ -115,8 +115,20 @@ public final class SandboxManifest {
                         sizedVolume("workspace", "2Gi"),
                         sizedVolume("agent-home", "2Gi"),
                         sizedVolume("tmp", "1Gi"))
-                .withContainers(container(config, env))
-                .build();
+                .withContainers(container(config, env));
+
+        if (config.runtimeClassName() != null && !config.runtimeClassName().isBlank()) {
+            builder.withRuntimeClassName(config.runtimeClassName());
+            if ("gvisor".equals(config.runtimeClassName())) {
+                builder.withNodeSelector(Map.of("sandbox.gke.io/runtime", "gvisor"))
+                        .addNewToleration()
+                        .withKey("sandbox.gke.io/runtime")
+                        .withValue("gvisor")
+                        .withEffect("NoSchedule")
+                        .endToleration();
+            }
+        }
+        return builder.build();
     }
 
     private static io.fabric8.kubernetes.api.model.Volume sizedVolume(String name, String size) {
